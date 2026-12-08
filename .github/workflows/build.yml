@@ -1,7 +1,7 @@
 
 name: Build Frameify IPA
 
-"on":
+on:
   workflow_dispatch:
 
 jobs:
@@ -39,8 +39,7 @@ jobs:
           struct FrameifyApp: App {
               var body: some Scene {
                   WindowGroup {
-                      EditorView()
-                          .ignoresSafeArea()
+                      EditorView().ignoresSafeArea()
                   }
               }
           }
@@ -48,7 +47,6 @@ jobs:
           struct EditorView: UIViewRepresentable {
               func makeUIView(context: Context) -> WKWebView {
                   let webView = WKWebView()
-                  webView.scrollView.bounces = false
                   webView.load(URLRequest(
                       url: URL(string: "https://frameify-app.pages.dev/")!
                   ))
@@ -73,12 +71,13 @@ jobs:
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
 
       - name: Package IPA
         run: |
-          mkdir Payload
+          mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/Frameify.app Payload/
           zip -r Frameify.ipa Payload
 

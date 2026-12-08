@@ -19,7 +19,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Create iOS source files
+      - name: Create iOS project
         run: |
           mkdir -p Frameify
 
@@ -37,6 +37,8 @@ jobs:
               settings:
                 base:
                   PRODUCT_BUNDLE_IDENTIFIER: com.frameify.editor
+                  PRODUCT_NAME: Frameify
+                  GENERATE_INFOPLIST_FILE: YES
                   INFOPLIST_KEY_CFBundleDisplayName: Frameify
                   INFOPLIST_KEY_UILaunchScreen_Generation: YES
                   SWIFT_VERSION: "5.0"
@@ -61,8 +63,9 @@ jobs:
                   let webView = WKWebView()
                   webView.scrollView.bounces = false
 
-                  let url = URL(string: "https://frameify-app.pages.dev/")!
-                  webView.load(URLRequest(url: url))
+                  if let url = URL(string: "https://frameify-app.pages.dev/") {
+                      webView.load(URLRequest(url: url))
+                  }
 
                   return webView
               }
@@ -94,18 +97,16 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      - name: Verify Info.plist
+        run: |
+          test -f build/Build/Products/Release-iphoneos/Frameify.app/Info.plist
+
       - name: Package IPA
         run: |
           set -e
-
           mkdir -p Payload
-
-          cp -R \
-            build/Build/Products/Release-iphoneos/Frameify.app \
-            Payload/
-
+          cp -R build/Build/Products/Release-iphoneos/Frameify.app Payload/
           zip -r Frameify.ipa Payload
-
           test -f Frameify.ipa
 
       - name: Upload IPA

@@ -1,7 +1,7 @@
 
 name: Build Frameify IPA
 
-on:
+"on":
   workflow_dispatch:
 
 jobs:
